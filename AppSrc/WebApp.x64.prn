@@ -1,5 +1,5 @@
 Compiling Program: C:\DataFlex Projects\FootballWebApp\AppSrc\WebApp.src
-Memory Available: 42330230784
+Memory Available: 45415628800
 1>Use AllWebAppClasses.pkg
 Using pre-compiled package ALLWEBAPPCLASSES.PKG
 Including file: AllWebAppClasses.x64.pkd    (C:\Program Files\DataFlex 25.0\Pkg\AllWebAppClasses.x64.pkd)
@@ -3529,50 +3529,51 @@ Including file: cjugadorDataDictionary.dd    (C:\DataFlex Projects\FootballWebAp
 39099>>>
 39099>>>            Object oTileJugadores is a cWebHtmlBox
 39101>>>                Set pbServerOnClick to True
-39102>>>                Set piColumnSpan to 6
-39103>>>                Set psCSSClass to "Tile Light"
-39104>>>                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Jugadores</div><div class="Tile_Subtitle">Plantillas</div></div>'
-39105>>>            
-39105>>>                WebRegisterPath ntNavigateForwardCustom oSelectJugador
-39111>>>                
-39111>>>                Procedure OnClick String sId String sParam
-39114>>>                    Send NavigatePath
-39115>>>                End_Procedure
-39116>>>            End_Object
-39117>>>        End_Object
-39118>>>    
-39118>>>    End_Object
+39102>>>                Set piColumnSpan to 0
+39103>>>                Set piColumnIndex to 13
+39104>>>                Set psCSSClass to "Tile Light"
+39105>>>                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Jugadores</div><div class="Tile_Subtitle">Plantillas</div></div>'
+39106>>>            
+39106>>>                WebRegisterPath ntNavigateForwardCustom oSelectJugador
+39112>>>                
+39112>>>                Procedure OnClick String sId String sParam
+39115>>>                    Send NavigatePath
+39116>>>                End_Procedure
+39117>>>            End_Object
+39118>>>        End_Object
 39119>>>    
-39119>>>    Procedure OnBeforeShow
-39122>>>        // Each time this view is shown we will update the appropriate information.
-39122>>>    End_Procedure
-39123>>>
-39123>>>End_Object
-39124>    Use ZoomLiga.wo
-39124>    Use ZoomPosicion.wo
-39124>    Use ZoomEquipo.wo
-39124>    Use ZoomEntrenador.wo
-39124>    Use ZoomJugador.wo
-39124>    Use SelectLiga.wo
-39124>    Use SelectPosicion.wo
-39124>    Use SelectEquipo.wo
-39124>    Use SelectEntrenador.wo
-39124>    Use SelectJugador.wo
-39124>    Set phoDefaultView to oDashboard
-39125>
-39125>End_Object
+39119>>>    End_Object
+39120>>>    
+39120>>>    Procedure OnBeforeShow
+39123>>>        // Each time this view is shown we will update the appropriate information.
+39123>>>    End_Procedure
+39124>>>
+39124>>>End_Object
+39125>    Use ZoomLiga.wo
+39125>    Use ZoomPosicion.wo
+39125>    Use ZoomEquipo.wo
+39125>    Use ZoomEntrenador.wo
+39125>    Use ZoomJugador.wo
+39125>    Use SelectLiga.wo
+39125>    Use SelectPosicion.wo
+39125>    Use SelectEquipo.wo
+39125>    Use SelectEntrenador.wo
+39125>    Use SelectJugador.wo
+39125>    Set phoDefaultView to oDashboard
 39126>
-39126>Send StartWebApp of oWebApp
+39126>End_Object
 39127>
+39127>Send StartWebApp of oWebApp
+39128>
 Summary
-Memory Available: 42307682304
+Memory Available: 45396058112
 Total Warnings : 0
 Total Errors   : 0
 Total Symbols  : 25609
 Total Resources: 0
-Total Commands : 39126
+Total Commands : 39127
 Total Windows  : 0
 Total Pages    : 0
 Static Data    : 485223
-Message area   : 262920
+Message area   : 262933
 Total Blocks   : 17368
