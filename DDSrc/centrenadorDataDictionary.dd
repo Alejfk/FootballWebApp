@@ -3,6 +3,11 @@
 Open entrenador
 Open equipo
 
+Object oNacionalidadEntrenador_VT is a CodeValidationTable
+    Set Type_Value to "PAIS"
+    Set Allow_Blank_State to False
+End_Object
+
 Class centrenadorDataDictionary is a DataDictionary
     
     Procedure Construct_Object
@@ -12,9 +17,17 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Add_Server_File to equipo.File_Number
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
-        Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
+        Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to False
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        Set Key_Field_State Field entrenador.ID to True
+        
+        Set Field_Option Field entrenador.nombre to (DD_DISPLAYONLY ior DD_REQUIRED)
+        Set Field_Option Field entrenador.apellido to (DD_DISPLAYONLY ior DD_REQUIRED)
+        
+        Set Field_Option Field entrenador.nacionalidad to DD_REQUIRED
+        Set Field_Value_Table Field entrenador.nacionalidad to oNacionalidadEntrenador_VT
 
     End_Procedure
 
