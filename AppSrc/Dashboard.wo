@@ -1,6 +1,6 @@
-﻿    Use cWebPanel.pkg
-    Use cWebView.pkg
-    Use cWebForm.pkg
+﻿Use cWebPanel.pkg
+Use cWebView.pkg
+Use cWebForm.pkg
 Use cWebButton.pkg
 Use cWebGroup.pkg
 Use cWebSpacer.pkg
@@ -15,6 +15,7 @@ Use SelectPosicion.wo
 Use SelectEquipo.wo
 Use SelectEntrenador.wo
 Use SelectJugador.wo
+Use SubirFiles.wo
 
 Object oDashboard is a cWebView
 
@@ -29,7 +30,7 @@ Object oDashboard is a cWebView
         Set piColumnCount to 24
         
         // - - - - - - - - - - - - - - -
-        // Main Panel's Responsive Rules
+        // Reglas responsivas del panel principal
         // - - - - - - - - - - - - - - -
         WebSetResponsive piColumnCount rmMobile to 1
         WebSetResponsive piColumnCount rmTabletPortrait to 24
@@ -42,7 +43,6 @@ Object oDashboard is a cWebView
             
             Set psCSSClass to "TilesGroup"
             Set piColumnIndex to 0
-    
     
             Object oTileLigas is a cWebHtmlBox
                 Set pbServerOnClick to True
@@ -116,14 +116,26 @@ Object oDashboard is a cWebView
         End_Object
 
         // - - - - - - - - - - - - - - -
-        // Botones de navegación añadidos
+        // Botones de navegación centrados (3 botones de 6 columnas = 18; 3 de margen a cada lado)
         // - - - - - - - - - - - - - - -
         Object oBtnVerEquipos is a cWebButton
             Set psCaption to "Ver Equipos"
             Set piColumnSpan to 6
-            Set piColumnIndex to 6
+            Set piColumnIndex to 3
 
             WebRegisterPath ntNavigateForwardCustom oSelectEquipo
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
+
+        Object oBtnSubirArchivos is a cWebButton
+            Set psCaption to "Subir Archivos"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 9
+
+            WebRegisterPath ntNavigateForwardCustom oSubirFiles
 
             Procedure OnClick
                 Send NavigatePath
@@ -133,7 +145,7 @@ Object oDashboard is a cWebView
         Object oBtnVerPosiciones is a cWebButton
             Set psCaption to "Ver Posiciones"
             Set piColumnSpan to 6
-            Set piColumnIndex to 12
+            Set piColumnIndex to 15
 
             WebRegisterPath ntNavigateForwardCustom oSelectPosicion
 
@@ -145,7 +157,7 @@ Object oDashboard is a cWebView
     End_Object
     
     Procedure OnBeforeShow
-        // Each time this view is shown we will update the appropriate information.
+        // Cada vez que se muestra esta vista se puede actualizar la información necesaria
     End_Procedure
 
 End_Object
