@@ -1,0 +1,137 @@
+﻿// C:\DataFlex Projects\FootballWebApp\AppSrc\SubirFiles.wo
+// SubirFiles
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir Files"
+    Set piColumnCount to 12
+    Set piMaxWidth to 1024
+
+    // Devuelve la ruta completa de la carpeta 'blanco' o 'negro'
+    // dentro del proyecto (psHome) y la crea si aún no existe
+    Function RutaCarpetaProyecto String sSubCarpeta Returns String
+        String sBase sRuta
+        Boolean bExiste
+
+        Get psHome of (phoWorkspace(ghoApplication)) to sBase
+        // Aseguramos la barra invertida al final de la ruta base
+        If (Right(sBase, 1) <> "\") Begin
+            Move (sBase + "\") to sBase
+        End
+
+        Move (sBase + sSubCarpeta) to sRuta
+
+        File_Exist sRuta bExiste
+        If (not(bExiste)) Begin
+            Make_Directory sRuta
+        End
+
+        Function_Return (sRuta + "\")
+    End_Function
+
+    // Valida que el archivo sea un PDF comprobando el tipo MIME y la extensión
+    Function EsArchivoPDF String sFileName String sMime Returns Boolean
+        String sExt sMimeClean
+
+        Move (Lowercase(Trim(sMime))) to sMimeClean
+        Move (Lowercase(Right(Trim(sFileName), 4))) to sExt
+
+        // Comprueba que el MIME sea application/pdf y la extensión sea .pdf
+        If (sMimeClean <> "application/pdf" or sExt <> ".pdf") Begin
+            Function_Return False
+        End
+
+        Function_Return True
+    End_Function
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        // --- WEBGROUP 1: ZONA DE ARRASTRE PARA LA CARPETA 'blanco' ---
+        Object oGroupBlanco is a cWebGroup
+            Set psCaption to "Carpeta: blanco (Arrastra aquí tus PDFs)"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set piColumnCount to 12
+            Set piHeight to 220
+
+            Object oLabelBlanco is a cWebLabel
+                Set psCaption to "Arrastra y suelta uno o varios archivos PDF en este recuadro para guardarlos en la carpeta 'blanco'."
+                Set piColumnSpan to 12
+                Set peAlign to alignCenter
+            End_Object
+
+            Object oUploadDropBlanco is a cWebFileUploadButton
+                Set psCaption to "Blanco"
+                Set piColumnSpan to 12
+                Set piHeight to 120
+                Set psAccept to ".pdf,application/pdf"
+                Set pbMultiFile to True
+
+                Function OnFileUpload String sFileName Integer iBytes String sMime Returns String
+                    String sRutaDestino
+
+                    // Validamos por MIME y extensión
+                    If (not(EsArchivoPDF(Self, sFileName, sMime))) Begin
+                        Send ShowInfoBox "Formato incorrecto, por favor asegurate que sea .pdf" "Error de formato"
+                        Function_Return ""
+                    End
+
+                    Get RutaCarpetaProyecto "blanco" to sRutaDestino
+                    Function_Return (sRutaDestino + sFileName)
+                End_Function
+
+                Procedure OnUploadFinished
+                    Send ShowInfoBox "PDF(s) guardados en la carpeta 'blanco'." "Subir Files"
+                End_Procedure
+            End_Object
+        End_Object
+
+        // --- WEBGROUP 2: ZONA DE ARRASTRE PARA LA CARPETA 'negro' ---
+        Object oGroupNegro is a cWebGroup
+            Set psCaption to "Carpeta: negro (Arrastra aquí tus PDFs)"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set piColumnCount to 12
+            Set piHeight to 220
+
+            Object oLabelNegro is a cWebLabel
+                Set psCaption to "Arrastra y suelta uno o varios archivos PDF en este recuadro para guardarlos en la carpeta 'negro'."
+                Set piColumnSpan to 12
+                Set peAlign to alignCenter
+            End_Object
+
+            Object oUploadDropNegro is a cWebFileUploadButton
+                Set psCaption to "Negro"
+                Set piColumnSpan to 12
+                Set piHeight to 120
+                Set psAccept to ".pdf,application/pdf"
+                Set pbMultiFile to True
+
+                Function OnFileUpload String sFileName Integer iBytes String sMime Returns String
+                    String sRutaDestino
+
+                    // Validamos por MIME y extensión
+                    If (not(EsArchivoPDF(Self, sFileName, sMime))) Begin
+                        Send ShowInfoBox "Formato incorrecto, por favor asegurate que sea .pdf" "Error de formato"
+                        Function_Return ""
+                    End
+
+                    Get RutaCarpetaProyecto "negro" to sRutaDestino
+                    Function_Return (sRutaDestino + sFileName)
+                End_Function
+
+                Procedure OnUploadFinished
+                    Send ShowInfoBox "PDF(s) guardados en la carpeta 'negro'." "Subir Files"
+                End_Procedure
+            End_Object
+        End_Object
+
+    End_Object
+
+End_Object

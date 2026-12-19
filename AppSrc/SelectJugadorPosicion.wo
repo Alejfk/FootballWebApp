@@ -1,0 +1,198 @@
+﻿// C:\DataFlex Projects\FootballWebApp\AppSrc\SelectJugadorPosicion.wo
+// SelectJugadorPosicion
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cWebButton.pkg
+Use cWebDragDropHelper.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
+
+Object oSelectJugadorPosicion is a cWebView
+    Set psCaption to "Posiciones"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set piColumnCount to 12
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    // Cadena DDO para la lista derecha (Posiciones asignadas al jugador)
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicionSel_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicionSel_DD
+        Set Constrain_File to jugador.File_Number
+        Set Ordering to 2
+    End_Object
+
+    // DDO independiente para la lista izquierda (Todas las posiciones disponibles)
+    Object oposicionTotal_DD is a cposicionDataDictionary
+    End_Object
+
+    Set Main_DD to ojugadorposicion_DD
+    Set Server  to ojugadorposicion_DD
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        // --- LISTA IZQUIERDA: Posiciones Totales ---
+        Object oListTotales is a cWebList
+            Set Server to oposicionTotal_DD
+            Set piColumnSpan to 5
+            Set piColumnIndex to 0
+            Set psLabel to "Posiciones Totales"
+            Set peLabelPosition to lpTop
+            Set pbFillHeight to True
+            Set pbShowHeader to False
+            Set piSortColumn to 0
+
+            Object oPosTotalNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posición"
+                Set piWidth to 500
+            End_Object
+        End_Object
+
+        // --- BOTONES CENTRALES <- y -> ---
+        Object oQuitarBtn is a cWebButton
+            Set psCaption to "<-"
+            Set piColumnSpan to 1
+            Set piColumnIndex to 5
+
+            Procedure OnClick
+                Boolean bHasRecord
+                Get HasRecord of ojugadorposicion_DD to bHasRecord
+                If (not(bHasRecord)) Begin
+                    Send ShowInfoBox "Selecciona una posición del jugador" "Posiciones"
+                    Procedure_Return
+                End
+
+                Send Request_Delete of ojugadorposicion_DD
+                Send RefreshListFromDD of oListJugador
+            End_Procedure
+        End_Object
+
+        Object oAgregarBtn is a cWebButton
+            Set psCaption to "->"
+            Set piColumnSpan to 1
+            Set piColumnIndex to 6
+
+            Procedure OnClick
+                Integer iPosID iJugID
+                Boolean bFound
+
+                Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugID
+                Get Field_Current_Value of oposicionTotal_DD Field posicion.ID to iPosID
+
+                If (iPosID = 0) Begin
+                    Send ShowInfoBox "Selecciona una posición" "Posiciones"
+                    Procedure_Return
+                End
+
+                // Comprobar si el jugador ya tiene asignada esa posición (índice 2: JugadorID + PosicionID)
+                Send Clear of ojugadorposicion_DD
+                Move iJugID to jugadorposicion.JugadorID
+                Move iPosID to jugadorposicion.PosicionID
+                Send Request_Find of ojugadorposicion_DD EQ jugadorposicion.File_Number 2
+                Move (Found) to bFound
+
+                If (bFound) Begin
+                    Send ShowInfoBox "Posición ya asignada" "Posiciones"
+                End
+                Else Begin
+                    Send Clear of ojugadorposicion_DD
+                    Move iPosID to posicion.ID
+                    Send Find of oposicionSel_DD EQ 1
+                    Send Request_Save of ojugadorposicion_DD
+                End
+
+                Send RefreshListFromDD of oListJugador
+            End_Procedure
+        End_Object
+
+        // --- LISTA DERECHA: Posiciones del jugador ---
+        Object oListJugador is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 5
+            Set piColumnIndex to 7
+            Set psLabel to "Posiciones del jugador"
+            Set peLabelPosition to lpTop
+            Set pbFillHeight to True
+            Set pbShowHeader to False
+
+            Object oPosJugadorNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posición"
+                Set piWidth to 500
+            End_Object
+        End_Object
+
+        // --- DRAG & DROP ENTRE AMBAS LISTAS ---
+        Object oDragDropHelper is a cWebDragDropHelper
+            Send RegisterDragSource oListTotales C_WebDragListRow
+            Send RegisterDragSource oListJugador C_WebDragListRow
+            Send RegisterDropTarget oListTotales C_WebDropListRow
+            Send RegisterDropTarget oListJugador C_WebDropListRow
+
+            Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+                tWebListDragData DatosArrastre
+                RowID riFila
+
+                Forward Send OnDrop hoDragSource hoDropTarget eDropPosition
+
+                // Fila arrastrada: su RowID viene serializado en DragData
+                Get DragData of hoDragSource to DatosArrastre
+                Move (DeserializeRowID(DatosArrastre.data.sRowId)) to riFila
+
+                If (IsNullRowID(riFila)) Begin
+                    Procedure_Return
+                End
+
+                // De Posiciones Totales (izquierda) a Posiciones del jugador (derecha): añadir
+                If ((hoDragSource = oListTotales) and (hoDropTarget = oListJugador)) Begin
+                    Send FindByRowId of oposicionTotal_DD posicion.File_Number riFila
+                    Send OnClick of oAgregarBtn
+                End
+
+                // De Posiciones del jugador (derecha) a Posiciones Totales (izquierda): quitar
+                If ((hoDragSource = oListJugador) and (hoDropTarget = oListTotales)) Begin
+                    Send FindByRowId of ojugadorposicion_DD jugadorposicion.File_Number riFila
+                    Send OnClick of oQuitarBtn
+                End
+            End_Procedure
+        End_Object
+
+    End_Object
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        String sNombre sApellido
+        Forward Send OnNavigateForward NavigateData hoInvokingView hoInvokingObject
+
+        Get Field_Current_Value of ojugador_DD Field jugador.Nombre to sNombre
+        Get Field_Current_Value of ojugador_DD Field jugador.Apellido to sApellido
+        WebSet psCaption to ("Posiciones de: " + Trim(sNombre) + " " + Trim(sApellido))
+
+        Send RefreshListFromDD of oListTotales
+        Send RefreshListFromDD of oListJugador
+    End_Procedure
+
+End_Object
